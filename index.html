@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111827">
   <title>MINI CHAMPS 3D</title>
   <style>
     * {
@@ -1793,6 +1795,7 @@
 
     startScreen.classList.add('hidden');
     endScreen.classList.add('hidden');
+    endScreen.style.display = '';
     touchControlsEl.style.display = 'none';
     boostBannerEl.classList.remove('active');
 
@@ -2031,6 +2034,7 @@
     posSuffixEl.textContent = 'st';
 
     endScreen.classList.add('hidden');
+    endScreen.style.display = '';
     startScreen.classList.remove('hidden');
 
     renderAllMenuUI();
@@ -2109,7 +2113,7 @@
     return 'th';
   }
 
-    function showFinishScreen(sessionToken = raceSessionId) {
+  function showFinishScreen(sessionToken = raceSessionId) {
     if (sessionToken !== raceSessionId || gameState !== 'RACING') return;
     gameState = 'FINISHED';
 
@@ -2259,7 +2263,6 @@
     endScreen.classList.remove('hidden');
   }
 
-
   // =========================================================================
   // 10. MAIN ANIMATION & PHYSICS LOOP
   // =========================================================================
@@ -2324,13 +2327,46 @@
     if (gameState === 'FINISHED') {
       const playerRef = racers[0];
       if (playerRef) {
-        if (Math.abs(camera.fov - 58) > 0.05) {
-          camera.fov += (58 - camera.fov) * Math.min(1, dt * 6);
+        const vis = playerRef.visual;
+        const isPodium = (playerRef.finalRank || 4) <= 3;
+
+        if (vis) {
+          if (vis.boostAura) vis.boostAura.visible = false;
+          if (vis.rig) {
+            vis.rig.rotation.x = 0;
+            vis.rig.rotation.z = 0;
+            vis.rig.rotation.y += (Math.PI * 0.82 - vis.rig.rotation.y) * Math.min(1, dt * 6);
+
+            if (isPodium) {
+              const celebT = now * 0.008;
+              const hop = Math.abs(Math.sin(celebT)) * 0.38;
+              vis.rig.position.y = hop;
+              if (vis.leftArmPivot) vis.leftArmPivot.rotation.x = -2.4 + Math.sin(celebT * 2) * 0.35;
+              if (vis.rightArmPivot) vis.rightArmPivot.rotation.x = -2.4 - Math.sin(celebT * 2) * 0.35;
+              if (vis.leftLegPivot) vis.leftLegPivot.rotation.x = Math.sin(celebT) * 0.2;
+              if (vis.rightLegPivot) vis.rightLegPivot.rotation.x = -Math.sin(celebT) * 0.2;
+            } else {
+              vis.rig.position.y = 0;
+              if (vis.leftArmPivot) vis.leftArmPivot.rotation.x = 0.15;
+              if (vis.rightArmPivot) vis.rightArmPivot.rotation.x = 0.15;
+            }
+          }
+          if (vis.shadow) {
+            const lift = vis.rig ? vis.rig.position.y : 0;
+            vis.shadow.position.y = 0.04;
+            const sScale = Math.max(0.55, 1 - lift * 0.35);
+            vis.shadow.scale.set(sScale, sScale, 1);
+          }
+        }
+
+        if (Math.abs(camera.fov - 56) > 0.05) {
+          camera.fov += (56 - camera.fov) * Math.min(1, dt * 6);
           camera.updateProjectionMatrix();
         }
-        camTargetPos.set(playerRef.x * 0.45, 4.6, playerRef.z + 8.2);
-        camLookTarget.set(playerRef.x * 0.35, 1.4, playerRef.z - 4.0);
-        camera.position.lerp(camTargetPos, Math.min(1, dt * 6));
+
+        camTargetPos.set(playerRef.x * 0.5 + 2.4, 3.8, playerRef.z - 6.8);
+        camLookTarget.set(playerRef.x * 0.5, 1.55, playerRef.z);
+        camera.position.lerp(camTargetPos, Math.min(1, dt * 5));
         camera.lookAt(camLookTarget);
       }
 
@@ -2456,10 +2492,16 @@
           }
 
           if (r.z <= -CONFIG.trackLength && gameState === 'RACING' && activeSession === raceSessionId) {
+            r.z = -CONFIG.trackLength;
+            r.y = 0;
+            r.vy = 0;
+            r.isGrounded = true;
             r.finished = true;
-            r.finishTime = elapsedRaceTime;
+            r.finishTime = Math.max(0.1, elapsedRaceTime);
+            if (vis.mesh) vis.mesh.position.set(r.x, 0, r.z);
             if (r.isPlayer) {
-              if (vis.mesh) vis.mesh.position.set(r.x, r.y, r.z);
+              spawnParticles(r.x, 1.2, r.z, 0xfacc15, 14, 4.2);
+              spawnParticles(r.x, 1.4, r.z, 0x4ade80, 10, 3.8);
               showFinishScreen(activeSession);
               break;
             }
@@ -2563,11 +2605,6 @@
         );
         camera.position.lerp(camTargetPos, Math.min(1, dt * 10));
         camera.lookAt(camLookTarget);
-      } else if (playerRef && gameState === 'FINISHED') {
-        camTargetPos.set(playerRef.x * 0.45, 4.6, playerRef.z + 8.2);
-        camLookTarget.set(playerRef.x * 0.35, 1.4, playerRef.z - 4.0);
-        camera.position.lerp(camTargetPos, Math.min(1, dt * 6));
-        camera.lookAt(camLookTarget);
       }
     }
 
@@ -2585,5 +2622,14 @@
   requestAnimationFrame(animate);
 })();
 </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+        console.error('Service worker registration failed:', err);
+      });
+    });
+  }
+  </script>
 </body>
 </html>
