@@ -554,6 +554,124 @@
       font-size: 16px;
       letter-spacing: 0.5px;
     }
+        /* Mobile Landscape Viewport Fix for Main Menu & Overlays */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .overlay {
+        padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        justify-content: center;
+        gap: 6px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .game-logo {
+        font-size: clamp(20px, 5.5vh, 26px);
+        margin-bottom: 0px;
+        text-shadow: 0 2px 0 #1d4ed8, 0 4px 10px rgba(0, 0, 0, 0.4);
+      }
+
+      .game-subtitle {
+        font-size: clamp(10px, 2.5vh, 12px);
+        margin-bottom: 4px;
+      }
+
+      .bank-pill {
+        padding: 3px 12px;
+        font-size: clamp(11px, 3vh, 13px);
+        margin-bottom: 4px;
+        gap: 4px;
+      }
+
+      .upgrade-grid {
+        max-width: 480px;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+
+      .upg-btn {
+        padding: 4px 6px;
+        border-radius: 10px;
+        border-width: 2px;
+      }
+
+      .upg-title {
+        font-size: clamp(9px, 2.2vh, 11px);
+      }
+
+      .upg-lvl {
+        font-size: clamp(8px, 2vh, 10px);
+        margin: 1px 0;
+      }
+
+      .upg-cost {
+        font-size: clamp(9px, 2.2vh, 11px);
+        padding: 1px 6px;
+      }
+
+      .level-grid {
+        max-width: 480px;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+
+      .lvl-btn {
+        padding: 3px 4px;
+        border-radius: 10px;
+        border-width: 2px;
+      }
+
+      .lvl-num {
+        font-size: clamp(10px, 2.5vh, 12px);
+      }
+
+      .lvl-sub {
+        font-size: clamp(8px, 1.8vh, 9px);
+      }
+
+      .char-grid {
+        max-width: 480px;
+        gap: 5px;
+        margin-bottom: 6px;
+      }
+
+      .char-card {
+        padding: 4px 3px;
+        border-radius: 12px;
+        border-width: 2px;
+      }
+
+      .char-emoji {
+        font-size: clamp(18px, 5vh, 24px);
+      }
+
+      .char-name {
+        font-size: clamp(9px, 2.2vh, 11px);
+        margin-top: 1px;
+      }
+
+      .char-tag {
+        font-size: clamp(7px, 1.6vh, 8.5px);
+      }
+
+      .char-unlock-badge {
+        font-size: clamp(7.5px, 1.8vh, 9px);
+        padding: 1px 4px;
+        margin-top: 1px;
+      }
+
+      .btn-play {
+        font-size: clamp(15px, 4.2vh, 18px);
+        padding: 8px 26px;
+        border-width: 2px;
+        box-shadow: 0 3px 0 #15803d, 0 6px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-play:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #15803d, 0 3px 6px rgba(0, 0, 0, 0.3);
+      }
+    }
+
   </style>
 </head>
 <body>
